@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2A2623">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="2027">
+<title>Maddie 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FCFAF6;--card:#fff;--ink:#2A2623;--muted:#6B645C;--line:#E6DFD4;--red:#B4312B;--redbg:#F8D7D5;--green:#2F6B3A;--greenbg:#E3F0E2;--yellow:#FDF1D6}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans SC',system-ui,-apple-system,sans-serif;font-size:16px;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--ink);color:#FCFAF6;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+header h1{margin:0;font-family:Caveat,cursive;font-size:28px;line-height:1;white-space:nowrap}
+.nav-date{display:flex;align-items:center;gap:4px}
+.nav-date button{background:transparent;border:1px solid #6B645C;color:#FCFAF6;border-radius:10px;min-width:40px;height:40px;font-size:18px}
+.nav-date .lbl{min-width:104px;text-align:center;font-size:15px;font-weight:500;white-space:nowrap;cursor:pointer}
+main{max-width:720px;margin:0 auto;padding:14px 14px calc(96px + env(safe-area-inset-bottom))}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{background:none;border:0;height:58px;font-size:13px;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button.on{color:var(--red);font-weight:700}
+.card{background:var(--card);border:1.5px solid var(--ink);border-radius:18px;padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 12px;font-size:17px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h2 small{font-weight:400;color:var(--muted);font-size:13px}
+.sub{color:var(--muted);font-size:13px;margin:-6px 0 10px}
+.row{display:flex;align-items:center;gap:10px}
+.sched{list-style:none;margin:0;padding:0}
+.sched li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.sched li:last-child{border-bottom:0}
+.sched .t{width:52px;flex:none;font-weight:700;font-size:14px}
+.sched .d{flex:1;font-size:15px;line-height:1.4}
+.sched li.done .d{color:var(--muted);text-decoration:line-through}
+.sched li.now{background:var(--yellow);border-radius:10px;padding-left:6px;padding-right:6px}
+.tick{flex:none;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--ink);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.tick svg{width:22px;height:22px;stroke:#fff;opacity:0}
+.tick.on{background:var(--green);border-color:var(--green)}
+.tick.on svg{opacity:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--ink);background:#fff;display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:15px}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff}
+.chip.sel{background:var(--ink);color:#fff}
+.num{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.num:last-child{border-bottom:0}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--ink);background:#fff;font-size:20px}
+.step input{width:64px;height:44px;text-align:center;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+.scale{display:flex;gap:6px}
+.scale button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--ink);background:#fff}
+.scale button.sel{background:var(--ink);color:#fff}
+label.f{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input.t,select.t,textarea.t{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+textarea.t{min-height:72px;resize:vertical}
+.btn{min-height:46px;padding:0 18px;border-radius:14px;border:1.5px solid var(--ink);background:var(--ink);color:#fff;font-weight:700;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--ink)}
+.btn.small{min-height:40px;padding:0 12px;font-weight:500;font-size:14px}
+.btn.full{width:100%}
+.todo{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.todo:last-child{border-bottom:0}
+.todo .txt{flex:1;line-height:1.4}
+.todo.done .txt{color:var(--muted);text-decoration:line-through}
+.del{width:40px;height:40px;border:0;background:transparent;color:var(--muted);font-size:22px;cursor:pointer;flex:none}
+.add{display:flex;gap:8px;margin-top:10px}
+.add input{flex:1}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{border:1.5px solid var(--line);border-radius:14px;padding:12px}
+.stat .k{font-size:13px;color:var(--muted)}
+.stat .v{font-size:24px;font-weight:700;margin-top:2px}
+.stat .v small{font-size:13px;font-weight:400;color:var(--muted)}
+.bar{margin:10px 0}
+.bar .top{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px}
+.bar .track{height:10px;background:#EFE9E0;border-radius:6px;overflow:hidden}
+.bar .fill{height:100%;background:var(--green);border-radius:6px}
+.bar.over .fill{background:var(--red)}
+.bar.over .top b{color:var(--red)}
+table.m{width:100%;border-collapse:collapse;font-size:14px}
+table.m th,table.m td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+table.m th:first-child,table.m td:first-child{text-align:left}
+table.m th{font-size:12px;color:var(--muted);font-weight:500}
+table.m input{width:86px;height:38px;text-align:right;border:1.5px solid var(--line);border-radius:10px;padding:0 8px;background:#fff}
+table.m tr.over td.act{color:var(--red);font-weight:700}
+table.m tr.sec td{background:#F3EDE4;font-weight:700;text-align:left;font-size:13px}
+table.m tr.tot td{font-weight:700}
+.exp{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.exp .meta{font-size:12px;color:var(--muted)}
+.exp .amt{font-weight:700}
+.dayhead{font-size:13px;color:var(--muted);margin:12px 0 2px;display:flex;justify-content:space-between}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.show{opacity:1}
+.hint{font-size:13px;color:var(--muted);line-height:1.5}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;background:var(--greenbg);color:var(--green)}
+.pill.red{background:var(--redbg);color:var(--red)}
+.schedit{display:grid;grid-template-columns:72px 1fr 40px;gap:6px;align-items:center;margin-bottom:6px}
+.schedit input{min-height:42px;border:1.5px solid var(--line);border-radius:10px;padding:6px 8px;background:#fff;width:100%}
+.linkbtn{background:none;border:1.5px solid var(--ink);border-radius:10px;min-height:36px;padding:0 12px;font-size:13px;font-weight:500;cursor:pointer}
+.goal-hero{background:var(--ink);color:#FCFAF6;border-color:var(--ink);text-align:center}
+.goal-hero .big{font-family:Caveat,cursive;font-size:44px;line-height:1;margin:4px 0 8px}
+.goal-hero .theme{font-weight:700;font-size:16px;line-height:1.6}
+.goal-hero input{width:100%;min-height:44px;border-radius:12px;border:0;padding:0 12px;text-align:center}
+.goal-hero .chips .chip{border-color:#FCFAF6;background:transparent;color:#FCFAF6}
+.goal-hero .chips .chip.on{background:#F2C9C4;border-color:#F2C9C4;color:var(--ink)}
+.gname{display:flex;align-items:baseline;gap:8px}
+.gname .en{font-family:Caveat,cursive;font-size:30px;font-weight:700;line-height:1}
+.aff{color:var(--red);font-weight:500;line-height:1.6;margin:8px 0}
+.aff div{margin:2px 0}
+.prog{height:8px;background:#EFE9E0;border-radius:6px;overflow:hidden;margin:6px 0 4px}
+.prog div{height:100%;background:var(--green)}
+@media (max-width:380px){.stats{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Maddie 2027</h1>
+  <div class="nav-date">
+    <button id="prev" aria-label="上一个">‹</button>
+    <div class="lbl" id="periodLabel"></div>
+    <button id="next" aria-label="下一个">›</button>
+  </div>
+</header>
+<main id="app"></main>
+<nav class="tabs" id="tabs"></nav>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ 数据 ============ */
+const KEY = 'life-2027-v1';
+const CATS = ['吃饭 / 买菜','购物','护肤保养','交通 / 油费','约会 / 朋友 / 娱乐','家人 / 父母','学习 / AI / 舞蹈','其他'];
+const PAYS = ['现金','信用卡','Debit 卡','电子钱包','转账'];
+const HABITS = [['sun','防晒'],['night','晚间护肤'],['protein','蛋白质够'],['gym','健身房'],['family','陪家人 / 丈夫'],['money','记账了'],['sleep','23:30 前睡']];
+const NUMS = [['ex','运动','分钟',10],['ai','AI 学习','分钟',10],['thai','泰语','分钟',5],['sleepH','睡了几小时','小时',0.5]];
+const WEEKDAY_SCHED = [
+  ['07:30','起床、喝一杯水、窗边晒光、5 分钟体态拉伸'],
+  ['07:45','一、三、五去健身房；二、四快走 30 分钟'],
+  ['08:50','洗澡、早上护肤 + 防晒'],
+  ['09:15','第一餐（鸡蛋 + 豆浆 + 一份蔬菜）'],
+  ['09:45','AI 学习 40 分钟（周三休息）'],
+  ['10:25','泰语 15 分钟'],
+  ['11:00','上班'],
+  ['13:00','午餐'],
+  ['16:30','加餐（水果 + 坚果或酸奶）'],
+  ['20:00','煮晚饭、喝汤、吃晚饭'],
+  ['21:00','夫妻时间或家务；二、四加 20 分钟投资学习'],
+  ['22:00','晚间护肤，在这里打卡'],
+  ['22:30','放松，不回工作群'],
+  ['23:30','睡觉']
+];
+const SAT_SCHED = [['上午','睡到自然醒；舞蹈课（2 月开始）'],['中午','自由'],['下午','夫妻时间'],['晚上','夫妻时间']];
+const SUN_SCHED = [['上午','泰语小测、本周复盘 15 分钟、30 分钟化妆练习、买菜'],['中午','回爸妈家吃饭'],['下午','见朋友或做自己的事'],['晚上','早点休息，准备新的一周']];
+const BODY = [['weight','体重 (kg)'],['waist','腰围 (cm)'],['hip','臀围 (cm)'],['thigh','大腿围 (cm)'],['thrust','臀推重量 (kg×次)'],['pull','高位下拉 (kg×次)'],['skin','皮肤干燥程度 1-5'],['eye','眼周疲惫感 1-5'],['life','生活满意度 1-10']];
+const MONTH_RECUR = ['发薪当天：转 RM1,000 目标储蓄、RM800 旅行基金、RM200 投资 / 退休','1 日：量身体数据、拍照、填这个月的钱','一次用心的家庭活动','一次和丈夫的约会','见朋友 1–2 次','庆祝一个小胜利'];
+const MONTH_SEED = {
+  '2026-12':['31 日量起点数据：体重、腰围、臀围、大腿围，拍身材和脸部照片，记下存款余额','买防晒（d’Alba 活动或 Beauty of Joseon）和一瓶面霜','开好分账户：紧急备用金、旅行基金、目标储蓄','转 RM30,000 到紧急备用金，RM3,000 到旅行基金（曼谷）','查个人贷款和学贷各自的余额、利率、提前还款罚款','订 3 月曼谷机票和住宿'],
+  '2027-01':['试 2–3 家健身房，选一家签约（不超过 6 个月）','问舞蹈课的时间和学费，2 月开始上','和丈夫聊一次钱：房租、家用分担、今年两次旅行','问爸爸不想出国的原因，和妹妹商量一次国内短途','AI 第 1 周项目：写一个 KYB 文件审核清单 prompt'],
+  '2027-02':['开始上舞蹈课','泰语进入场景对话练习，准备曼谷实战','晚上开始加维 A 类产品，每周 2 晚']
+};
+const DEFAULT_BUDGET = {
+  income: 8000,
+  fixed: [['给父母',1000],['车贷',1033],['个人贷款 + 学贷',383],['保险',300],['房租',500],['电话 + 网络',203],['健身房月费',200]],
+  vari: {'吃饭 / 买菜':1000,'购物':450,'护肤保养':250,'交通 / 油费':150,'约会 / 朋友 / 娱乐':300,'家人 / 父母':0,'学习 / AI / 舞蹈':100,'其他':131},
+  savings: [['目标储蓄',1000],['旅行基金',800],['投资 / 退休',200]]
+};
+const GOAL_AREAS = [['mindset','Mindset','心态'],['career','Career','事业'],['finance','Finances','财务'],['health','Health','健康与外貌'],['family','Family','家人'],['relation','Relationships','婚姻与朋友'],['learning','Learning','学习'],['hobbies','Hobbies','爱好与快乐']];
+const DEFAULT_GOALS = {
+  theme: '稳稳变好：健康 · 存钱 · 陪伴 · 成长',
+  areas: {
+    mindset: {aff: ["我相信自己。", "我选择进步，而不是完美。"], acts: ["每晚睡前 3 分钟，写一件小事和一个感谢", "每周日 15 分钟复盘这一周", "每月庆祝一个小胜利"]},
+    career: {aff: ["我在合规工作上越来越专业。", "我的工作和生活有清楚的界限。"], acts: ["3 个月内过试用期，熟悉 KYB 全流程", "用 AI 把一项重复的工作变成自动化", "晚上 8 点下班后不回工作消息（紧急除外）"]},
+    finance: {aff: ["我的财务越来越安全。", "我有意识地花每一块钱。"], acts: ["紧急备用金 RM30,000，不动", "每月存 RM1,200，年底现金存款约 RM72,000", "购物只用每月 RM450 购物基金", "查清贷款利率，决定是否提前还"]},
+    health: {aff: ["我强壮，也很有精神。", "我把好好照顾自己放在前面。"], acts: ["每周健身房 3 次，每天走 7,000 步", "23:30 前睡，每天防晒", "每餐有蛋白质，每天吃够 5 种颜色的蔬果"]},
+    family: {aff: ["我常常陪在爸妈身边。", "我们一起创造快乐的回忆。"], acts: ["每周回爸妈家吃一顿饭", "每月一次用心的家庭活动", "和妹妹一起带爸妈国内短途旅行一次"]},
+    relation: {aff: ["我被爱，也被支持。", "我用心经营重要的关系。"], acts: ["每周一段不看手机的夫妻时间，每月一次约会", "每季度和丈夫聊一次钱和未来计划", "每月见朋友 1–2 次"]},
+    learning: {aff: ["我好奇，并且一直在成长。", "我为自己的进步感到骄傲。"], acts: ["AI：走完 12 周路线，做出 3 个自动化项目", "泰语：3 月在曼谷用泰语点餐、问路、闲聊", "投资：写出自己的第一份投资计划书"]},
+    hobbies: {aff: ["我为热爱的事留时间。", "我享受把自己打扮得好看。"], acts: ["3 月曼谷还愿，下半年去日本", "每周六上一堂舞蹈课", "每周日练 30 分钟化妆，整理出胶囊衣橱", "照顾好麻风柑和九层塔小花园"]}
+  }
+};
+const ACCOUNTS = ['紧急备用金','目标储蓄','旅行基金','购物基金','投资 / 退休','加密货币','EPF'];
+const DEBTS = ['车贷','个人贷款','学贷'];
+
+function blank(){
+  return {v:1, days:{}, expenses:[], weeks:{}, months:{}, budget:JSON.parse(JSON.stringify(DEFAULT_BUDGET)),
+    todos:['开 Lbank 账号','完成 OrangeX 的翻译','买床单','买运动服'].map(text=>({id:uid(),text,done:false}))};
+}
+function uid(){return Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4)}
+let S;
+try{ S = JSON.parse(localStorage.getItem(KEY)) || blank(); }catch(e){ S = blank(); }
+ensure();
+try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+function ensure(){
+  if(!S.budget) S.budget = JSON.parse(JSON.stringify(DEFAULT_BUDGET));
+  if(!S.todos) S.todos = [];
+  if(!S.schedule) S.schedule = {
+    weekday: WEEKDAY_SCHED.map(([t,d])=>({id:uid(),t,d})),
+    sat: SAT_SCHED.map(([t,d])=>({id:uid(),t,d})),
+    sun: SUN_SCHED.map(([t,d])=>({id:uid(),t,d}))
+  };
+  if(!S.goals) S.goals = {theme:'', reviews:{}, areas:{}};
+  if(!S.goals.reviews) S.goals.reviews = {};
+  const goalsEmpty = !S.goals.theme && GOAL_AREAS.every(([k])=>{ const a=S.goals.areas[k]; return !a || (!a.aff.length && !a.acts.length); });
+  if(goalsEmpty){
+    S.goals.theme = DEFAULT_GOALS.theme;
+    GOAL_AREAS.forEach(([k])=>{ const g=DEFAULT_GOALS.areas[k]; S.goals.areas[k] = {aff:g.aff.slice(), acts:g.acts.map(text=>({id:uid(),text,done:false}))}; });
+  }
+  GOAL_AREAS.forEach(([k])=>{ if(!S.goals.areas[k]) S.goals.areas[k] = {aff:[], acts:[]}; });
+  const B=S.budget; const budgetEmpty = !B.income && B.fixed.every(x=>!x[1]) && Object.values(B.vari).every(v=>!v) && B.savings.every(x=>!x[1]);
+  if(budgetEmpty) S.budget = JSON.parse(JSON.stringify(DEFAULT_BUDGET));
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast('保存失败：浏览器存储不可用'); } }
+
+/* ============ 日期工具 ============ */
+const pad = n => String(n).padStart(2,'0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y,m-1,d); };
+const addDays = (s,n) => { const d = parse(s); d.setDate(d.getDate()+n); return iso(d); };
+const WD = ['日','一','二','三','四','五','六'];
+const weekStart = s => { const d = parse(s); const w = (d.getDay()+6)%7; d.setDate(d.getDate()-w); return iso(d); };
+const monthKey = s => s.slice(0,7);
+const today = () => iso(new Date());
+const money = n => (Math.round(n*100)/100).toLocaleString('en-MY',{minimumFractionDigits:0,maximumFractionDigits:2});
+
+/* ============ 状态 ============ */
+let tab = 'today';
+let cur = { day: today(), week: weekStart(today()), month: monthKey(today()) };
+let draftCat = CATS[0], draftPay = PAYS[3];
+let editSched = false, editGoal = null, editTheme = false;
+
+function day(s){ return S.days[s] || (S.days[s] = {h:{}, n:{}, sc:{}}); }
+function weekRec(s){ return S.weeks[s] || (S.weeks[s] = {}); }
+function monthRec(k){
+  if(!S.months[k]){
+    const seed = (MONTH_SEED[k]||[]).map(t=>({id:uid(),text:t,done:false}));
+    S.months[k] = {body:{}, fixed:{}, savings:{}, income:'', acc:{}, debt:{}, recur:{}, todos:seed, photos:{}};
+  }
+  return S.months[k];
+}
+
+/* ============ 统计 ============ */
+function daysIn(from, to){ const out=[]; let s=from; while(s<=to){ out.push(s); s=addDays(s,1);} return out; }
+function statsFor(from, to){
+  const ds = daysIn(from,to);
+  const r = {gym:0, sun:0, night:0, family:0, ex:0, ai:0, thai:0, sleep:[], energy:[], mood:[], spend:0, cat:{}, logged:0};
+  CATS.forEach(c=>r.cat[c]=0);
+  ds.forEach(s=>{
+    const d = S.days[s]; if(!d) return;
+    let any=false;
+    ['gym','sun','night','family'].forEach(k=>{ if(d.h[k]){ r[k]++; any=true; } });
+    ['ex','ai','thai'].forEach(k=>{ const v=+d.n[k]||0; if(v){ r[k]+=v; any=true; } });
+    if(+d.n.sleepH) r.sleep.push(+d.n.sleepH);
+    if(d.n.energy) r.energy.push(+d.n.energy);
+    if(d.n.mood) r.mood.push(+d.n.mood);
+    if(any) r.logged++;
+  });
+  S.expenses.forEach(e=>{ if(e.date>=from && e.date<=to){ r.spend += +e.amt; r.cat[e.cat] = (r.cat[e.cat]||0) + (+e.amt); } });
+  const avg = a => a.length ? (a.reduce((x,y)=>x+y,0)/a.length) : null;
+  r.avgSleep = avg(r.sleep); r.avgEnergy = avg(r.energy); r.avgMood = avg(r.mood);
+  return r;
+}
+function monthRange(k){ const [y,m] = k.split('-').map(Number); const last = new Date(y,m,0).getDate(); return [`${k}-01`, `${k}-${pad(last)}`]; }
+
+/* ============ 小组件 ============ */
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('show'),1600); }
+function fmt1(v){ return v==null ? '—' : (Math.round(v*10)/10); }
+function bar(label, val, budget){
+  const over = budget>0 && val>budget;
+  const pct = budget>0 ? Math.min(100, val/budget*100) : (val>0?100:0);
+  return `<div class="bar ${over?'over':''}"><div class="top"><span>${esc(label)}</span><b>RM ${money(val)}${budget>0?` / ${money(budget)}`:''}</b></div><div class="track"><div class="fill" style="width:${pct}%"></div></div></div>`;
+}
+function todoList(list, scope){
+  const items = list.map(t=>`<div class="todo ${t.done?'done':''}"><button class="tick ${t.done?'on':''}" data-act="todo-toggle" data-scope="${scope}" data-id="${t.id}" aria-label="完成">${CHECK}</button><span class="txt">${esc(t.text)}</span><button class="del" data-act="todo-del" data-scope="${scope}" data-id="${t.id}" aria-label="删除">×</button></div>`).join('');
+  return `${items || '<p class="hint">还没有待办。</p>'}<form class="add" data-act="todo-add" data-scope="${scope}"><input class="t" name="text" placeholder="加一件事" autocomplete="off"><button class="btn small" type="submit">加</button></form>`;
+}
+function todoArr(scope){
+  if(scope==='main') return S.todos;
+  if(scope.startsWith('week:')) { const w=weekRec(scope.slice(5)); return w.todos || (w.todos=[]); }
+  if(scope.startsWith('month:')) return monthRec(scope.slice(6)).todos;
+}
+
+/* ============ 页面：今天 ============ */
+function renderToday(){
+  const s = cur.day, d = day(s), dt = parse(s), wd = dt.getDay();
+  const type = wd===6 ? 'sat' : wd===0 ? 'sun' : 'weekday';
+  const sched = S.schedule[type];
+  const isToday = s===today();
+  const nowHM = pad(new Date().getHours())+':'+pad(new Date().getMinutes());
+  let nowIdx = -1;
+  if(isToday){ sched.forEach((x,i)=>{ if(/^\d{2}:\d{2}$/.test(x.t) && x.t<=nowHM) nowIdx=i; }); }
+  const daySpend = S.expenses.filter(e=>e.date===s).reduce((a,e)=>a+(+e.amt),0);
+  const tired = '<p class="hint">太累的那天只保留三件事：防晒、吃够蛋白质、23:30 睡。其他的跳过，不用补。</p>';
+  return `
+  <section class="card"><h2>时间表 <small>${{weekday:'工作日',sat:'周六',sun:'周日'}[type]}</small><button class="linkbtn" data-act="sch-edit">${editSched?'完成':'编辑'}</button></h2>
+    ${editSched ? `<p class="sub">改时间（例如 07:30）或内容；改的是所有${{weekday:'工作日',sat:'周六',sun:'周日'}[type]}。按「完成」后会按时间排好。</p>
+      ${sched.map(x=>`<div class="schedit"><input data-act="sch-t" data-type="${type}" data-id="${x.id}" value="${esc(x.t)}" aria-label="时间"><input data-act="sch-d" data-type="${type}" data-id="${x.id}" value="${esc(x.d)}" aria-label="内容"><button class="del" data-act="sch-del" data-type="${type}" data-id="${x.id}" aria-label="删除">×</button></div>`).join('')}
+      <div class="chips" style="margin-top:8px"><button class="btn small" data-act="sch-add" data-type="${type}">加一行</button><button class="btn small ghost" data-act="sch-reset" data-type="${type}">恢复默认</button></div>`
+    : `<ul class="sched">${sched.map((x,i)=>`<li class="${d.sc[x.id]?'done':''} ${i===nowIdx?'now':''}"><span class="t">${esc(x.t)}</span><span class="d">${esc(x.d)}</span><button class="tick ${d.sc[x.id]?'on':''}" data-act="sched" data-id="${x.id}" aria-label="完成">${CHECK}</button></li>`).join('')}</ul>
+    ${tired}`}
+  </section>
+  <section class="card"><h2>今天打卡</h2>
+    <div class="chips">${HABITS.map(([k,l])=>`<button class="chip ${d.h[k]?'on':''}" data-act="habit" data-k="${k}">${d.h[k]?'✓ ':''}${l}</button>`).join('')}</div>
+    <div style="margin-top:12px">
+      ${NUMS.map(([k,l,u,st])=>`<div class="num"><span>${l} <small class="hint">${u}</small></span><div class="step"><button data-act="num" data-k="${k}" data-d="-${st}" aria-label="减少">−</button><input inputmode="decimal" data-act="numset" data-k="${k}" value="${d.n[k]??''}" aria-label="${l}"><button data-act="num" data-k="${k}" data-d="${st}" aria-label="增加">+</button></div></div>`).join('')}
+      ${[['energy','精力'],['mood','心情']].map(([k,l])=>`<div class="num"><span>${l} <small class="hint">1–5</small></span><div class="scale">${[1,2,3,4,5].map(v=>`<button class="${+d.n[k]===v?'sel':''}" data-act="scale" data-k="${k}" data-v="${v}">${v}</button>`).join('')}</div></div>`).join('')}
+    </div>
+  </section>
+  <section class="card"><h2>今天花了 <small>RM ${money(daySpend)}</small></h2>
+    ${expenseForm(s)}
+    ${expenseList(S.expenses.filter(e=>e.date===s), false)}
+  </section>
+  <section class="card"><h2>待办 <small>做完打勾</small></h2>${todoList(S.todos,'main')}</section>`;
+}
+
+/* ============ 记账 ============ */
+function expenseForm(date){
+  return `<form data-act="exp-add">
+    <div class="grid2"><div><label class="f">金额 (RM)</label><input class="t" name="amt" inputmode="decimal" placeholder="0.00" required></div>
+    <div><label class="f">日期</label><input class="t" type="date" name="date" value="${date}" required></div></div>
+    <label class="f">买了什么</label><input class="t" name="item" placeholder="例如：午餐、买床单" autocomplete="off">
+    <label class="f">类别</label><div class="chips">${CATS.map(c=>`<button type="button" class="chip ${c===draftCat?'sel':''}" data-act="pickcat" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+    <label class="f">付款方式</label><div class="chips">${PAYS.map(c=>`<button type="button" class="chip ${c===draftPay?'sel':''}" data-act="pickpay" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+    <button class="btn full" type="submit" style="margin-top:14px">记下这一笔</button>
+  </form>`;
+}
+function expenseList(list, grouped){
+  if(!list.length) return '<p class="hint" style="margin-top:12px">还没有记录。</p>';
+  list = list.slice().sort((a,b)=> b.date.localeCompare(a.date) || (b.t||0)-(a.t||0));
+  let html='', last='';
+  list.forEach(e=>{
+    if(grouped && e.date!==last){ last=e.date; const tot=list.filter(x=>x.date===e.date).reduce((a,x)=>a+(+x.amt),0); html+=`<div class="dayhead"><span>${e.date.slice(5)} 周${WD[parse(e.date).getDay()]}</span><span>RM ${money(tot)}</span></div>`; }
+    html += `<div class="exp"><div><div>${esc(e.item||e.cat)}</div><div class="meta">${esc(e.cat)} · ${esc(e.pay||'')}</div></div><div class="amt">${money(+e.amt)}</div><button class="del" data-act="exp-del" data-id="${e.id}" aria-label="删除">×</button></div>`;
+  });
+  return `<div style="margin-top:12px">${html}</div>`;
+}
+function renderMoney(){
+  const k = cur.month, [a,b] = monthRange(k);
+  const st = statsFor(a,b);
+  const list = S.expenses.filter(e=>e.date>=a && e.date<=b);
+  return `
+  <section class="card"><h2>记一笔</h2>${expenseForm(k===monthKey(today())?today():a)}</section>
+  <section class="card"><h2>${k.replace('-',' 年 ')} 月日常消费 <small>RM ${money(st.spend)}</small></h2>
+    <p class="sub">固定支出（房租、车贷等）不在这里记，在「每月」填。</p>
+    ${CATS.map(c=>bar(c, st.cat[c]||0, +S.budget.vari[c]||0)).join('')}
+  </section>
+  <section class="card"><h2>这个月的每一笔</h2>${expenseList(list,true)}</section>`;
+}
+
+/* ============ 每周 ============ */
+function renderWeek(){
+  const w = cur.week, end = addDays(w,6), st = statsFor(w,end), r = weekRec(w);
+  const weekly = c => (+S.budget.vari[c]||0)*12/52;
+  const totalBud = CATS.reduce((x,c)=>x+weekly(c),0);
+  const field = (k,l,ph,area) => `<label class="f">${l}</label>${area?`<textarea class="t" data-act="wk" data-k="${k}" placeholder="${ph}">${esc(r[k]||'')}</textarea>`:`<input class="t" data-act="wk" data-k="${k}" value="${esc(r[k]||'')}" placeholder="${ph}">`}`;
+  return `
+  <section class="card"><h2>本周数字 <small>自动算</small></h2>
+    <div class="stats">
+      <div class="stat"><div class="k">健身房</div><div class="v">${st.gym} <small>/ 3 次</small></div></div>
+      <div class="stat"><div class="k">防晒</div><div class="v">${st.sun} <small>/ 7 天</small></div></div>
+      <div class="stat"><div class="k">运动</div><div class="v">${st.ex} <small>分钟</small></div></div>
+      <div class="stat"><div class="k">AI 学习</div><div class="v">${st.ai} <small>分钟</small></div></div>
+      <div class="stat"><div class="k">泰语</div><div class="v">${st.thai} <small>分钟</small></div></div>
+      <div class="stat"><div class="k">陪家人 / 丈夫</div><div class="v">${st.family} <small>天</small></div></div>
+      <div class="stat"><div class="k">平均睡眠</div><div class="v">${fmt1(st.avgSleep)} <small>小时</small></div></div>
+      <div class="stat"><div class="k">平均精力 / 心情</div><div class="v">${fmt1(st.avgEnergy)} <small>/</small> ${fmt1(st.avgMood)}</div></div>
+    </div>
+  </section>
+  <section class="card"><h2>本周消费 <small>RM ${money(st.spend)} / 约 ${money(totalBud)}</small></h2>
+    <p class="sub">每周预算 = 每月预算 × 12 ÷ 52</p>
+    ${CATS.map(c=>bar(c, st.cat[c]||0, weekly(c))).join('')}
+  </section>
+  <section class="card"><h2>本周复盘 <small>周日填</small></h2>
+    <div class="grid2">${field('quiz','泰语小测（满分 10）','例如 7')}${field('couple','夫妻时间质量 1–5','例如 4')}</div>
+    ${field('aiproj','AI 小项目完成了什么','')}
+    ${field('win','本周最大收获','',true)}
+    ${field('adjust','下周要调整的一件事','',true)}
+    <button class="btn ghost full" style="margin-top:12px" data-act="copyweek">复制本周总结，发给 Claude 复盘</button>
+  </section>
+  <section class="card"><h2>下周要做的事</h2>${todoList(weekRec(w).todos||(weekRec(w).todos=[]),'week:'+w)}</section>`;
+}
+
+/* ============ 每月 ============ */
+function renderMonth(){
+  const k = cur.month, [a,b] = monthRange(k), st = statsFor(a,b), m = monthRec(k), B = S.budget;
+  const inp = (grp,key,val,ph='') => `<input inputmode="decimal" data-act="mon" data-g="${grp}" data-k="${esc(key)}" value="${val??''}" placeholder="${ph}">`;
+  const fixedRows = B.fixed.map(([n,bud])=>{ const act=m.fixed[n]; const over = act!==undefined && act!=='' && +act>bud; return `<tr class="${over?'over':''}"><td>${esc(n)}</td><td>${money(bud)}</td><td class="act">${inp('fixed',n,act,'')}</td></tr>`; }).join('');
+  const variRows = CATS.map(c=>{ const bud=+B.vari[c]||0, act=st.cat[c]||0; return `<tr class="${act>bud&&bud>=0&&act>0&&act>bud?'over':''}"><td>${esc(c)}</td><td>${money(bud)}</td><td class="act">${money(act)}</td></tr>`; }).join('');
+  const savRows = B.savings.map(([n,bud])=>`<tr><td>${esc(n)}</td><td>${money(bud)}</td><td class="act">${inp('savings',n,m.savings[n],'')}</td></tr>`).join('');
+  const fixedAct = B.fixed.reduce((x,[n])=>x+(+m.fixed[n]||0),0);
+  const savAct = B.savings.reduce((x,[n])=>x+(+m.savings[n]||0),0);
+  const spend = fixedAct + st.spend;
+  const income = m.income===''||m.income==null ? null : +m.income;
+  const left = income==null ? null : income - spend - savAct;
+  const budSpend = B.fixed.reduce((x,[,v])=>x+v,0) + CATS.reduce((x,c)=>x+(+B.vari[c]||0),0);
+  const budSav = B.savings.reduce((x,[,v])=>x+v,0);
+  const recur = MONTH_RECUR.map((t,i)=>`<div class="todo ${m.recur[i]?'done':''}"><button class="tick ${m.recur[i]?'on':''}" data-act="recur" data-i="${i}" aria-label="完成">${CHECK}</button><span class="txt">${esc(t)}</span></div>`).join('');
+  const accTot = ACCOUNTS.filter(n=>n!=='EPF').reduce((x,n)=>x+(+m.acc[n]||0),0);
+  const debtTot = DEBTS.reduce((x,n)=>x+(+m.debt[n]||0),0);
+  return `
+  <section class="card"><h2>每月固定要做</h2>${recur}</section>
+  <section class="card"><h2>这个月的待办</h2>${todoList(m.todos,'month:'+k)}</section>
+  <section class="card"><h2>这个月的数字 <small>自动算</small></h2>
+    <div class="stats">
+      <div class="stat"><div class="k">健身房</div><div class="v">${st.gym} <small>次</small></div></div>
+      <div class="stat"><div class="k">防晒</div><div class="v">${st.sun} <small>天</small></div></div>
+      <div class="stat"><div class="k">AI 学习</div><div class="v">${Math.round(st.ai/6)/10} <small>小时</small></div></div>
+      <div class="stat"><div class="k">泰语</div><div class="v">${Math.round(st.thai/6)/10} <small>小时</small></div></div>
+      <div class="stat"><div class="k">平均睡眠</div><div class="v">${fmt1(st.avgSleep)} <small>小时</small></div></div>
+      <div class="stat"><div class="k">平均精力 / 心情</div><div class="v">${fmt1(st.avgEnergy)} <small>/</small> ${fmt1(st.avgMood)}</div></div>
+    </div>
+  </section>
+  <section class="card"><h2>身体与皮肤 <small>每月 1 日填</small></h2>
+    <table class="m"><tbody>${BODY.map(([key,l])=>`<tr><td>${l}</td><td>${inp('body',key,m.body[key])}</td></tr>`).join('')}
+    <tr><td>身材照片拍了</td><td><button class="tick ${m.photos.body?'on':''}" style="margin-left:auto" data-act="photo" data-k="body" aria-label="已拍">${CHECK}</button></td></tr>
+    <tr><td>脸部照片拍了</td><td><button class="tick ${m.photos.face?'on':''}" style="margin-left:auto" data-act="photo" data-k="face" aria-label="已拍">${CHECK}</button></td></tr></tbody></table>
+  </section>
+  <section class="card"><h2>理财：预算 vs 实际 <small>RM</small></h2>
+    <p class="sub">白框自己填（照账单、照转账）；日常消费从记账自动算。超出预算变红。</p>
+    <table class="m"><thead><tr><th>类别</th><th>预算</th><th>实际</th></tr></thead><tbody>
+      <tr class="sec"><td colspan="3">收入</td></tr>
+      <tr><td>收入（到手）</td><td>${money(B.income)}</td><td>${inp('income','income',m.income)}</td></tr>
+      <tr class="sec"><td colspan="3">固定支出 <button class="btn small ghost" style="float:right;min-height:30px;padding:0 10px" data-act="fillfixed">照预算填入</button></td></tr>
+      ${fixedRows}
+      <tr class="sec"><td colspan="3">日常消费（自动）</td></tr>
+      ${variRows}
+      <tr class="sec"><td colspan="3">储蓄与投资</td></tr>
+      ${savRows}
+      <tr class="tot"><td>总支出</td><td>${money(budSpend)}</td><td>${money(spend)}</td></tr>
+      <tr class="tot"><td>存进去的钱</td><td>${money(budSav)}</td><td>${money(savAct)}</td></tr>
+      <tr class="tot"><td>本月剩余</td><td>${money(B.income-budSpend-budSav)}</td><td>${left==null?'先填收入':`<span class="pill ${left<0?'red':''}">${money(left)}</span>`}</td></tr>
+    </tbody></table>
+  </section>
+  <section class="card"><h2>月底账户余额 <small>RM</small></h2>
+    <table class="m"><tbody>${ACCOUNTS.map(n=>`<tr><td>${n}</td><td>${inp('acc',n,m.acc[n])}</td></tr>`).join('')}
+    <tr class="tot"><td>现金存款总额（不含 EPF）</td><td>${money(accTot)}</td></tr></tbody></table>
+    
+  </section>
+  <section class="card"><h2>债务余额 <small>RM</small></h2>
+    <table class="m"><tbody>${DEBTS.map(n=>`<tr><td>${n}</td><td>${inp('debt',n,m.debt[n])}</td></tr>`).join('')}
+    <tr class="tot"><td>合计</td><td>${money(debtTot)}</td></tr></tbody></table>
+    
+  </section>`;
+}
+
+/* ============ 目标 ============ */
+function renderGoals(){
+  const G = S.goals;
+  let done=0, total=0;
+  GOAL_AREAS.forEach(([k])=>{ const a=G.areas[k]; total+=a.acts.length; done+=a.acts.filter(x=>x.done).length; });
+  const empty = total===0 && GOAL_AREAS.every(([k])=>!G.areas[k].aff.length);
+  const Q = [['q1','3 月'],['q2','6 月'],['q3','9 月'],['q4','12 月']];
+  const hero = `<section class="card goal-hero">
+    <div class="big">My 2027 Goal Map</div>
+    ${editTheme ? `<input id="themeInput" value="${esc(G.theme)}" placeholder="今年的主题，例如：稳稳变好"><div class="chips" style="justify-content:center;margin-top:10px"><button class="chip on" data-act="theme-save">保存</button></div>`
+      : `<div class="theme">${G.theme?esc(G.theme):'还没写今年的主题'}</div><div style="margin-top:8px"><button class="linkbtn" style="border-color:#FCFAF6;color:#FCFAF6" data-act="theme-edit">改主题</button></div>`}
+    <div style="margin-top:14px;font-size:13px;opacity:.85">每季度检查一次</div>
+    <div class="chips" style="justify-content:center;margin-top:8px">${Q.map(([k,l])=>`<button class="chip ${G.reviews[k]?'on':''}" data-act="review" data-k="${k}">${G.reviews[k]?'✓ ':''}${l}</button>`).join('')}</div>
+    ${total?`<div style="margin-top:14px;font-size:14px">全年完成 ${done} / ${total} 个行动</div>`:''}
+  </section>`;
+  const tip = empty ? `<section class="card"><p class="hint">还没有目标。按每一格的「编辑」自己写。</p></section>` : '';
+  const cards = GOAL_AREAS.map(([k,en,zh])=>{
+    const a = G.areas[k];
+    const n = a.acts.filter(x=>x.done).length;
+    if(editGoal===k) return `<section class="card"><h2><span class="gname"><span class="en">${en}</span><span>${zh}</span></span></h2>
+      <label class="f">我想成为的样子（一行一句）</label><textarea class="t" id="aff-${k}" rows="3">${esc(a.aff.join('\n'))}</textarea>
+      <label class="f">具体行动（一行一项）</label><textarea class="t" id="acts-${k}" rows="5">${esc(a.acts.map(x=>x.text).join('\n'))}</textarea>
+      <div class="chips" style="margin-top:10px"><button class="btn small" data-act="goal-save" data-k="${k}">保存</button><button class="btn small ghost" data-act="goal-cancel">取消</button></div></section>`;
+    return `<section class="card"><h2><span class="gname"><span class="en">${en}</span><span>${zh}</span></span><button class="linkbtn" data-act="goal-edit" data-k="${k}">编辑</button></h2>
+      ${a.aff.length?`<div class="aff">${a.aff.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`:''}
+      ${a.acts.length?`<div class="prog"><div style="width:${a.acts.length?n/a.acts.length*100:0}%"></div></div><div class="hint">${n} / ${a.acts.length} 完成</div>`:''}
+      ${a.acts.map(x=>`<div class="todo ${x.done?'done':''}"><button class="tick ${x.done?'on':''}" data-act="goal-tick" data-k="${k}" data-id="${x.id}" aria-label="完成">${CHECK}</button><span class="txt">${esc(x.text)}</span></div>`).join('') || (a.aff.length?'':'<p class="hint">还没写。</p>')}
+    </section>`;
+  }).join('');
+  return hero + tip + cards;
+}
+
+/* ============ 设置 ============ */
+function renderSettings(){
+  const B = S.budget;
+  return `
+  <section class="card"><h2>备份</h2>
+    <p class="hint">资料只存在这台手机的这个浏览器里。清除浏览器资料会一起删掉，所以每月备份一次。换手机时，在新手机用「从备份恢复」。</p>
+    <div class="chips" style="margin-top:10px">
+      <button class="btn small" data-act="export">下载备份</button>
+      <button class="btn small ghost" data-act="import">从备份恢复</button>
+      <button class="btn small ghost" data-act="csv">记账导出 CSV</button>
+    </div>
+    <input type="file" id="importFile" accept="application/json" hidden>
+  </section>
+  <section class="card"><h2>每月预算 <small>RM</small></h2>
+    <table class="m"><tbody>
+      <tr><td>收入（到手）</td><td><input inputmode="decimal" data-act="bud" data-g="income" value="${B.income}"></td></tr>
+      <tr class="sec"><td colspan="2">固定支出</td></tr>
+      ${B.fixed.map(([n,v],i)=>`<tr><td>${esc(n)}</td><td><input inputmode="decimal" data-act="bud" data-g="fixed" data-i="${i}" value="${v}"></td></tr>`).join('')}
+      <tr class="sec"><td colspan="2">日常消费</td></tr>
+      ${CATS.map(c=>`<tr><td>${esc(c)}</td><td><input inputmode="decimal" data-act="bud" data-g="vari" data-k="${esc(c)}" value="${B.vari[c]}"></td></tr>`).join('')}
+      <tr class="sec"><td colspan="2">储蓄与投资</td></tr>
+      ${B.savings.map(([n,v],i)=>`<tr><td>${esc(n)}</td><td><input inputmode="decimal" data-act="bud" data-g="savings" data-i="${i}" value="${v}"></td></tr>`).join('')}
+    </tbody></table>
+  </section>
+  <section class="card"><h2>清空</h2><p class="hint">删除这台手机上的所有记录。先下载备份。</p><button class="btn small ghost" data-act="wipe" style="margin-top:8px">清空所有资料</button></section>`;
+}
+
+/* ============ 渲染 ============ */
+const TABS = [
+  ['today','今天','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M8.5 14.5l2.2 2.2 4.8-4.7"/></svg>'],
+  ['goals','目标','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="0.8" fill="currentColor"/></svg>'],
+  ['money','记账','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M15.5 14.5h2"/></svg>'],
+  ['week','每周','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 19V11M10 19V6M15 19v-5M20 19V9"/></svg>'],
+  ['month','每月','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>'],
+  ['settings','设置','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>']
+];
+function label(){
+  if(tab==='today'){ const d=parse(cur.day); return `${cur.day===today()?'今天 ':''}${d.getMonth()+1}/${d.getDate()} 周${WD[d.getDay()]}`; }
+  if(tab==='week'){ const e=addDays(cur.week,6); return `${cur.week.slice(5).replace('-','/')} – ${e.slice(5).replace('-','/')}`; }
+  if(tab==='money'||tab==='month'){ const [y,m]=cur.month.split('-'); return `${y} 年 ${+m} 月`; }
+  if(tab==='goals') return '2027 目标';
+  return '设置';
+}
+function render(scrollTop){
+  document.getElementById('tabs').innerHTML = TABS.map(([k,l,ic])=>`<button class="${tab===k?'on':''}" data-tab="${k}">${ic}${l}</button>`).join('');
+  document.getElementById('periodLabel').textContent = label();
+  const showNav = tab!=='settings' && tab!=='goals';
+  document.getElementById('prev').style.visibility = showNav?'visible':'hidden';
+  document.getElementById('next').style.visibility = showNav?'visible':'hidden';
+  const app = document.getElementById('app');
+  const y = window.scrollY;
+  app.innerHTML = tab==='today'?renderToday():tab==='goals'?renderGoals():tab==='money'?renderMoney():tab==='week'?renderWeek():tab==='month'?renderMonth():renderSettings();
+  if(scrollTop) window.scrollTo(0,0); else window.scrollTo(0,y);
+}
+
+/* ============ 事件 ============ */
+document.getElementById('tabs').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; if(editSched) sortSched(); editSched=false; editGoal=null; editTheme=false; tab=b.dataset.tab; render(true); });
+function shift(n){
+  if(tab==='today') cur.day = addDays(cur.day,n);
+  else if(tab==='week') cur.week = addDays(cur.week,7*n);
+  else { const [y,m]=cur.month.split('-').map(Number); const d=new Date(y,m-1+n,1); cur.month=`${d.getFullYear()}-${pad(d.getMonth()+1)}`; }
+  render(true);
+}
+document.getElementById('prev').onclick=()=>shift(-1);
+document.getElementById('next').onclick=()=>shift(1);
+document.getElementById('periodLabel').onclick=()=>{ cur={day:today(),week:weekStart(today()),month:monthKey(today())}; render(true); };
+
+const app = document.getElementById('app');
+app.addEventListener('click', e=>{
+  const b = e.target.closest('[data-act]'); if(!b || b.tagName==='FORM' || b.tagName==='INPUT' || b.tagName==='TEXTAREA') return;
+  const a = b.dataset.act, d = day(cur.day);
+  switch(a){
+    case 'sched': d.sc[b.dataset.id] = !d.sc[b.dataset.id]; break;
+    case 'sch-edit': if(editSched){ sortSched(); } editSched=!editSched; break;
+    case 'sch-add': S.schedule[b.dataset.type].push({id:uid(),t:'',d:''}); break;
+    case 'sch-del': { const arr=S.schedule[b.dataset.type]; const i=arr.findIndex(x=>x.id===b.dataset.id); if(i>=0) arr.splice(i,1); break; }
+    case 'sch-reset': { if(!confirm('把这一天的时间表恢复成默认？')) return; const src={weekday:WEEKDAY_SCHED,sat:SAT_SCHED,sun:SUN_SCHED}[b.dataset.type]; S.schedule[b.dataset.type]=src.map(([t,dd])=>({id:uid(),t,d:dd})); break; }
+    case 'goal-tick': { const t=S.goals.areas[b.dataset.k].acts.find(x=>x.id===b.dataset.id); if(t) t.done=!t.done; break; }
+    case 'goal-edit': editGoal=b.dataset.k; break;
+    case 'goal-cancel': editGoal=null; break;
+    case 'goal-save': { const k=b.dataset.k, a=S.goals.areas[k];
+      const lines = id => document.getElementById(id).value.split('\n').map(x=>x.trim()).filter(Boolean);
+      a.aff = lines('aff-'+k);
+      const old = a.acts; a.acts = lines('acts-'+k).map(text=>{ const o=old.find(x=>x.text===text); return o||{id:uid(),text,done:false}; });
+      editGoal=null; toast('已保存'); break; }
+    case 'theme-edit': editTheme=true; break;
+    case 'theme-save': S.goals.theme=document.getElementById('themeInput').value.trim(); editTheme=false; break;
+    case 'review': S.goals.reviews[b.dataset.k]=!S.goals.reviews[b.dataset.k]; break;
+    case 'habit': d.h[b.dataset.k] = !d.h[b.dataset.k]; break;
+    case 'num': { const k=b.dataset.k; const v=Math.max(0,(+d.n[k]||0)+(+b.dataset.d)); d.n[k]=Math.round(v*10)/10; break; }
+    case 'scale': { const k=b.dataset.k, v=+b.dataset.v; d.n[k] = (+d.n[k]===v)? '' : v; break; }
+    case 'pickcat': draftCat=b.dataset.c; break;
+    case 'pickpay': draftPay=b.dataset.c; break;
+    case 'exp-del': if(!confirm('删除这一笔？')) return; S.expenses = S.expenses.filter(x=>x.id!==b.dataset.id); break;
+    case 'todo-toggle': { const t=todoArr(b.dataset.scope).find(x=>x.id===b.dataset.id); if(t){ t.done=!t.done; t.doneAt=t.done?today():null; } break; }
+    case 'todo-del': { const arr=todoArr(b.dataset.scope); const i=arr.findIndex(x=>x.id===b.dataset.id); if(i>=0) arr.splice(i,1); break; }
+    case 'recur': { const m=monthRec(cur.month); m.recur[b.dataset.i]=!m.recur[b.dataset.i]; break; }
+    case 'photo': { const m=monthRec(cur.month); m.photos[b.dataset.k]=!m.photos[b.dataset.k]; break; }
+    case 'fillfixed': { const m=monthRec(cur.month); S.budget.fixed.forEach(([n,v])=>{ if(m.fixed[n]===undefined||m.fixed[n]==='') m.fixed[n]=v; }); toast('已按预算填入，有不同再改'); break; }
+    case 'copyweek': copyWeek(); return;
+    case 'export': exportJSON(); return;
+    case 'import': document.getElementById('importFile').click(); return;
+    case 'csv': exportCSV(); return;
+    case 'wipe': if(confirm('确定清空所有资料？这个动作不能复原。')){ S=blank(); save(); render(true); toast('已清空'); } return;
+    default: return;
+  }
+  save(); render();
+});
+app.addEventListener('submit', e=>{
+  e.preventDefault();
+  const f = e.target, a = f.dataset.act;
+  if(a==='exp-add'){
+    const amt = parseFloat(String(f.amt.value).replace(/,/g,''));
+    if(!(amt>0)){ toast('请输入金额'); return; }
+    S.expenses.push({id:uid(), t:Date.now(), date:f.date.value||today(), item:f.item.value.trim(), cat:draftCat, amt:Math.round(amt*100)/100, pay:draftPay});
+    day(f.date.value||today()).h.money = true;
+    save(); render(); toast(`已记下 RM ${money(amt)}`);
+  } else if(a==='todo-add'){
+    const text = f.text.value.trim(); if(!text) return;
+    todoArr(f.dataset.scope).push({id:uid(), text, done:false}); save(); render();
+    const again = app.querySelector(`form[data-scope="${f.dataset.scope}"] input`); if(again) again.focus();
+  }
+});
+
+app.addEventListener('change', e=>{
+  const el = e.target, a = el.dataset.act; if(!a) return;
+  const val = el.value.trim();
+  if(a==='sch-t' || a==='sch-d'){ const x=S.schedule[el.dataset.type].find(r=>r.id===el.dataset.id); if(x){ if(a==='sch-t') x.t=normTime(val); else x.d=val; } save(); return; }
+  if(a==='numset'){ day(cur.day).n[el.dataset.k] = val===''?'':+val; }
+  else if(a==='wk'){ weekRec(cur.week)[el.dataset.k] = val; }
+  else if(a==='mon'){ const m=monthRec(cur.month), g=el.dataset.g; if(g==='income') m.income = val===''?'':+val.replace(/,/g,''); else m[g][el.dataset.k] = val===''?'':(g==='body'?val:+val.replace(/,/g,'')); }
+  else if(a==='bud'){ const g=el.dataset.g, n=+val.replace(/,/g,'')||0; if(g==='income') S.budget.income=n; else if(g==='vari') S.budget.vari[el.dataset.k]=n; else S.budget[g][+el.dataset.i][1]=n; }
+  else return;
+  save(); render();
+});
+document.addEventListener('change', e=>{
+  if(e.target.id!=='importFile') return;
+  const file = e.target.files[0]; if(!file) return;
+  const r = new FileReader();
+  r.onload = () => { try{ const obj=JSON.parse(r.result);
+      if(obj.kind==='merge'){ if(!confirm('把这个文件里的'+(obj.goals?'目标':'')+(obj.schedule?'、时间表':'')+'加进来？其他记录不会动。')) return;
+        if(obj.goals) S.goals=obj.goals; if(obj.schedule) S.schedule=obj.schedule; ensure(); save(); render(true); toast('已加入'); return; }
+      if(!obj.days||!obj.expenses) throw 0; if(!confirm('用这个备份取代目前的资料？')) return; S=obj; ensure(); save(); render(true); toast('已恢复'); }catch(err){ toast('这个文件不是有效的备份'); } e.target.value=''; };
+  r.readAsText(file);
+});
+
+function normTime(v){ const m=v.replace('：',':').match(/^(\d{1,2})[:.](\d{2})$/); return m ? pad(+m[1])+':'+m[2] : v; }
+function sortSched(){ Object.keys(S.schedule).forEach(k=>{ const arr=S.schedule[k]; arr.forEach(x=>x.t=normTime(x.t)); if(arr.every(x=>/^\d{2}:\d{2}$/.test(x.t))) arr.sort((p,q)=>p.t.localeCompare(q.t)); }); save(); }
+function download(name, text, type){
+  const blob = new Blob([text],{type}); const url=URL.createObjectURL(blob);
+  const aEl=document.createElement('a'); aEl.href=url; aEl.download=name; document.body.appendChild(aEl); aEl.click(); aEl.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function exportJSON(){ download(`life-2027-backup-${today()}.json`, JSON.stringify(S,null,1), 'application/json'); toast('备份已下载'); }
+function exportCSV(){
+  const rows=[['日期','买了什么','类别','金额','付款方式']].concat(S.expenses.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(e=>[e.date,e.item,e.cat,e.amt,e.pay]));
+  const csv='\ufeff'+rows.map(r=>r.map(x=>`"${String(x??'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  download(`life-2027-expenses-${today()}.csv`, csv, 'text/csv'); toast('CSV 已下载');
+}
+function copyWeek(){
+  const w=cur.week, e=addDays(w,6), st=statsFor(w,e), r=weekRec(w);
+  const lines=[`本周 ${w} 至 ${e}`,
+    `健身房 ${st.gym} 次；运动 ${st.ex} 分钟；AI ${st.ai} 分钟；泰语 ${st.thai} 分钟`,
+    `防晒 ${st.sun}/7 天；晚间护肤 ${st.night} 天；陪家人/丈夫 ${st.family} 天`,
+    `平均睡眠 ${fmt1(st.avgSleep)} 小时；精力 ${fmt1(st.avgEnergy)}；心情 ${fmt1(st.avgMood)}`,
+    `本周消费 RM ${money(st.spend)}：` + CATS.filter(c=>st.cat[c]).map(c=>`${c} ${money(st.cat[c])}`).join('，'),
+    `泰语小测：${r.quiz||'—'}；夫妻时间质量：${r.couple||'—'}`,
+    `AI 小项目：${r.aiproj||'—'}`, `最大收获：${r.win||'—'}`, `下周调整：${r.adjust||'—'}`];
+  const text=lines.join('\n');
+  (navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(()=>toast('已复制，贴给 Claude 就行')).catch(()=>{ prompt('复制这段文字：', text); });
+}
+
+render(true);
+</script>
+</body>
+</html>
